@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DMPs Switzerland -- Cloudflare Partner Intelligence Summary</title>
+<style>
+  :root { --cf-orange:#F6821F; --cf-dark:#1B1B1B; --cf-blue:#003682; --cf-light:#F4F4F4; --cf-white:#FFFFFF; --score-green:#28a745; --score-orange:#F6821F; --score-red:#dc3545; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--cf-light);color:var(--cf-dark);line-height:1.6;}
+  .header{background:linear-gradient(135deg,var(--cf-dark) 0%,var(--cf-blue) 100%);color:white;padding:2rem;}
+  .header h1{font-size:1.8rem;margin-bottom:.3rem;} .header .subtitle{color:var(--cf-orange);font-size:1rem;font-weight:600;} .header .meta{font-size:.85rem;opacity:.8;margin-top:.5rem;}
+  .container{max-width:1200px;margin:0 auto;padding:1.5rem;}
+  .card{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:1.5rem;margin-bottom:1.5rem;}
+  .card h2{color:var(--cf-blue);font-size:1.3rem;margin-bottom:1rem;border-bottom:3px solid var(--cf-orange);padding-bottom:.5rem;display:inline-block;}
+  .card h3{color:var(--cf-dark);font-size:1.05rem;margin:1rem 0 .5rem;}
+  table{width:100%;border-collapse:collapse;margin:.5rem 0;font-size:.9rem;}
+  th{background:var(--cf-blue);color:white;padding:.6rem .8rem;text-align:left;font-weight:600;}
+  td{padding:.5rem .8rem;border-bottom:1px solid #eee;vertical-align:top;}
+  tr:hover td{background:#f8f9fa;}
+  .overview-table td:first-child{font-weight:600;width:200px;color:var(--cf-blue);}
+  .score-bar-container{display:flex;align-items:center;gap:.5rem;}
+  .score-bar{height:22px;border-radius:11px;min-width:20px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.75rem;}
+  .score-green{background:var(--score-green);} .score-orange{background:var(--score-orange);} .score-red{background:var(--score-red);}
+  .tag{display:inline-block;padding:.2rem .6rem;border-radius:4px;font-size:.75rem;font-weight:600;margin:.1rem;}
+  .tag-conflict-high{background:#fce4e4;color:#dc3545;border:1px solid #dc3545;}
+  .tag-conflict-medium{background:#fff3e0;color:#e65100;border:1px solid #F6821F;}
+  .tag-conflict-none{background:#e8f5e9;color:#28a745;border:1px solid #28a745;}
+  .tag-primary{background:var(--cf-orange);color:white;} .tag-secondary{background:var(--cf-blue);color:white;} .tag-expansion{background:#6c757d;color:white;}
+  .tag-partner{background:#e8f5e9;color:#2e7d32;border:1px solid #2e7d32;}
+  .tag-complementary{background:#e3f2fd;color:#1565c0;border:1px solid #1565c0;}
+  .priority-badge{display:inline-block;padding:.4rem 1rem;border-radius:20px;font-weight:700;font-size:.85rem;}
+  .priority-sofort{background:#dc3545;color:white;}
+  .priority-kurz{background:var(--cf-orange);color:white;}
+  .priority-mittel{background:#ffc107;color:#1B1B1B;}
+  .priority-lang{background:#6c757d;color:white;}
+  .priority-sonder{background:var(--cf-blue);color:white;}
+  .overall-score{display:flex;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;background:linear-gradient(135deg,var(--cf-dark) 0%,var(--cf-blue) 100%);border-radius:12px;color:white;margin:1rem 0;}
+  .overall-score .number{font-size:3rem;font-weight:800;color:var(--cf-orange);} .overall-score .label{font-size:1rem;opacity:.9;}
+  .conflict-summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:1rem;margin:1rem 0;}
+  .footer{text-align:center;padding:2rem;color:#999;font-size:.8rem;}
+  .section-label{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--cf-orange);font-weight:700;margin-bottom:.3rem;}
+  .highlight-box{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:2px solid #66bb6a;border-radius:10px;padding:1rem;margin:1rem 0;}
+
+  /* Ranking table */
+  .ranking-table{font-size:.82rem;}
+  .ranking-table th{padding:.5rem .6rem;text-align:center;font-size:.78rem;white-space:nowrap;}
+  .ranking-table td{padding:.45rem .6rem;text-align:center;}
+  .ranking-table td:nth-child(2){text-align:left;font-weight:600;}
+  .ranking-table td:nth-child(10){text-align:left;font-size:.78rem;}
+  .ranking-table td:nth-child(11){text-align:left;font-size:.78rem;}
+  .ranking-table td:nth-child(12){text-align:center;}
+  .ranking-table tr:first-child td{background:rgba(40,167,69,.06);}
+  .score-dot{display:inline-block;width:28px;height:28px;border-radius:50%;line-height:28px;text-align:center;color:white;font-weight:700;font-size:.72rem;}
+  .score-dot.green{background:var(--score-green);}
+  .score-dot.orange{background:var(--score-orange);}
+  .score-dot.red{background:var(--score-red);}
+  .score-dot.grey{background:#6c757d;}
+  .overall-cell{font-weight:800;font-size:.95rem;}
+
+  /* Company cards */
+  .company-card{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:1.5rem;margin-bottom:1.5rem;border-left:5px solid var(--cf-blue);}
+  .company-card .card-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;}
+  .company-card .card-header h3{color:var(--cf-blue);font-size:1.2rem;margin:0;border-bottom:none;}
+  .company-card .card-meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.3rem .8rem;font-size:.85rem;margin-bottom:1rem;padding:.8rem;background:var(--cf-light);border-radius:8px;}
+  .company-card .card-meta span{display:block;}
+  .company-card .card-meta .label{color:var(--cf-blue);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;}
+  .company-card p{font-size:.9rem;margin-bottom:.8rem;}
+  .company-card .section-title{font-size:.85rem;font-weight:700;color:var(--cf-dark);margin:.8rem 0 .3rem;text-transform:uppercase;letter-spacing:.5px;}
+  .tags-row{display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0;}
+  .land-deal{background:#f8f9fa;border-left:4px solid var(--cf-orange);padding:.6rem 1rem;border-radius:0 8px 8px 0;font-size:.88rem;margin:.6rem 0;}
+
+  /* Strategy section */
+  .strat-group{margin-bottom:1.2rem;}
+  .strat-group h3{margin-bottom:.5rem;}
+  .strat-group p{font-size:.9rem;margin-left:1rem;}
+  .strat-group ul{list-style:none;margin-left:1rem;}
+  .strat-group ul li{font-size:.9rem;padding:.3rem 0;border-bottom:1px solid #f0f0f0;}
+  .strat-group ul li:last-child{border-bottom:none;}
+
+  @media(max-width:768px){.container{padding:.8rem;}.card,.company-card{padding:1rem;}table{font-size:.75rem;}th,td{padding:.3rem;}
+    .ranking-table{display:block;overflow-x:auto;white-space:nowrap;}
+    .company-card .card-meta{grid-template-columns:1fr;}
+    .score-dot{width:24px;height:24px;line-height:24px;font-size:.65rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header"><div class="container">
+  <div class="section-label">Cloudflare Partner Intelligence</div>
+  <h1>DMPs Switzerland</h1>
+  <div class="subtitle">Cloudflare Partner Intelligence Summary</div>
+  <div class="meta">8 Companies Assessed | 22. April 2026 | Isabella Huber, Partner Manager</div>
+</div></div>
+
+<div class="container">
+
+<!-- COMPARATIVE RANKING TABLE -->
+<div class="card" style="overflow-x:auto;">
+<h2>Comparative Ranking</h2>
+<table class="ranking-table">
+<thead>
+<tr>
+  <th>Rang</th>
+  <th style="text-align:left;">Firma</th>
+  <th>Overall</th>
+  <th>P1<br><span style="font-weight:400;font-size:.65rem;">Security</span></th>
+  <th>P2<br><span style="font-weight:400;font-size:.65rem;">Cloud</span></th>
+  <th>P3<br><span style="font-weight:400;font-size:.65rem;">MSP</span></th>
+  <th>P4<br><span style="font-weight:400;font-size:.65rem;">Services</span></th>
+  <th>P5<br><span style="font-weight:400;font-size:.65rem;">Disrupt</span></th>
+  <th>+1<br><span style="font-weight:400;font-size:.65rem;">Lock-In</span></th>
+  <th style="text-align:left;">Typ</th>
+  <th style="text-align:left;">Conflicts</th>
+  <th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>1</strong></td>
+  <td style="text-align:left;">UPGREAT AG</td>
+  <td class="overall-cell" style="color:var(--score-green);">7.5</td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td style="text-align:left;">MSP/Outsourcing</td>
+  <td style="text-align:left;">0</td>
+  <td><span class="priority-badge priority-sofort">Sofort</span></td>
+</tr>
+<tr>
+  <td><strong>2</strong></td>
+  <td style="text-align:left;">Head IT AG</td>
+  <td class="overall-cell" style="color:var(--score-green);">7.0</td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td style="text-align:left;">VAR/MSP</td>
+  <td style="text-align:left;">1 (Cisco)</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>3</strong></td>
+  <td style="text-align:left;">taNET GmbH</td>
+  <td class="overall-cell" style="color:var(--score-orange);">6.0</td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">4</span></td>
+  <td style="text-align:left;">SI/Consulting</td>
+  <td style="text-align:left;">3</td>
+  <td><span class="priority-badge priority-mittel">Mittelfristig</span></td>
+</tr>
+<tr>
+  <td><strong>4</strong></td>
+  <td style="text-align:left;">Vision Inside AG</td>
+  <td class="overall-cell" style="color:var(--score-orange);">6.5</td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td style="text-align:left;">VAR/MSP</td>
+  <td style="text-align:left;">1 (Fortinet)</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>5</strong></td>
+  <td style="text-align:left;">t&amp;n Telekom &amp; Netzwerk AG</td>
+  <td class="overall-cell" style="color:var(--score-orange);">5.5</td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td style="text-align:left;">SI/MSP</td>
+  <td style="text-align:left;">2</td>
+  <td><span class="priority-badge priority-mittel">Mittelfristig</span></td>
+</tr>
+<tr>
+  <td><strong>6</strong></td>
+  <td style="text-align:left;">Teletrend AG (TLT Solutions)</td>
+  <td class="overall-cell" style="color:var(--score-orange);">5.0</td>
+  <td><span class="score-dot orange">4</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td style="text-align:left;">VAR/Infra</td>
+  <td style="text-align:left;">2</td>
+  <td><span class="priority-badge priority-mittel">Mittelfristig</span></td>
+</tr>
+<tr>
+  <td><strong>7</strong></td>
+  <td style="text-align:left;">dplan AG</td>
+  <td class="overall-cell" style="color:var(--score-orange);">4.0</td>
+  <td><span class="score-dot red">2</span></td>
+  <td><span class="score-dot orange">4</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td style="text-align:left;">Workplace</td>
+  <td style="text-align:left;">0</td>
+  <td><span class="priority-badge priority-lang">Langfristig</span></td>
+</tr>
+<tr>
+  <td><strong>8</strong></td>
+  <td style="text-align:left;">NEXUS Schweiz AG</td>
+  <td class="overall-cell" style="color:#6c757d;">N/A</td>
+  <td><span class="score-dot red">2</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot red">3</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot green">10</span></td>
+  <td style="text-align:left;">Direct Customer</td>
+  <td style="text-align:left;">0</td>
+  <td><span class="priority-badge priority-sonder">Sonderfall</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- INDIVIDUAL COMPANY CARDS -->
+<div class="card"><h2>Individual Company Summaries</h2></div>
+
+<!-- 1. UPGREAT AG -->
+<div class="company-card" style="border-left-color:#dc3545;">
+  <div class="card-header">
+    <h3>1. UPGREAT AG &mdash; 7.5/10</h3>
+    <span class="priority-badge priority-sofort">Sofort</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Fehraltorf ZH, + Aarau, Bern</span>
+    <span><span class="label">Employees</span>150</span>
+    <span><span class="label">Website</span><a href="https://www.upgreat.ch" target="_blank">www.upgreat.ch</a></span>
+    <span><span class="label">Type</span>MSP / Outsourcing Partner</span>
+  </div>
+  <p>Full IT outsourcing provider with own UPGREAT Swiss Cloud. Serves private companies + public sector (Gemeinden, Kantone). Core pillars: Outsourcing (on-prem/private/public/hybrid cloud), Modern Work (M365), Public Sector (GEVER365), Baseline Security (NIST framework), Cloud &amp; Infrastructure Operations. Deep Microsoft ecosystem partner with comprehensive service catalog including Service Desk, Pikett, virtual servers, backup, storage, and identity &amp; access.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">NONE &mdash; 0 direct conflicts. Greenfield.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">Gateway (SWG)</span>
+    <span class="tag tag-primary">Access (ZTNA)</span>
+    <span class="tag tag-primary">Email Security</span>
+    <span class="tag tag-secondary">WAF</span>
+    <span class="tag tag-secondary">DDoS</span>
+    <span class="tag tag-secondary">CASB</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> "Baseline Security Enhancement Package" &mdash; Gateway + Access + Email Security + DNS. Est. CHF 150&ndash;500K Y1 pipeline (multiplier across outsourcing customers).</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Philipp Walter (Managing Partner), Juerg Heim (Head of CIS)</p>
+</div>
+
+<!-- 2. Head IT AG -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>2. Head IT AG &mdash; 7.0/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Bern (Bollwerk 31)</span>
+    <span><span class="label">Employees</span>~15&ndash;25</span>
+    <span><span class="label">Website</span><a href="https://www.headit.ch" target="_blank">www.headit.ch</a></span>
+    <span><span class="label">Type</span>VAR / MSP Partner</span>
+  </div>
+  <p>Bern-based IT services company focused on digital transformation for SMBs. Services: Cyber Security (XDR/MDR, CyberSeal certified), Microsoft Cloud, Datacenters, Servers, Storage, Workplace, Networking, Unified Communications, Backup &amp; Recovery. Strong security positioning with dedicated Cyber Security section and CyberSeal certification (audited Swiss IT security standard).</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-medium">MEDIUM &mdash; 1 conflict: Cisco (Premier Provider since Jan 2026)</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF</span>
+    <span class="tag tag-primary">DDoS</span>
+    <span class="tag tag-primary">Email Security</span>
+    <span class="tag tag-secondary">Access (ZTNA)</span>
+    <span class="tag tag-secondary">CDN</span>
+    <span class="tag tag-secondary">DNS</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Application Security stack (WAF + DDoS + CDN + DNS) for their managed customer base &mdash; avoid frontal Cisco SASE conflict initially. Est. CHF 50&ndash;100K Y1.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> General team via team@headit.ch</p>
+</div>
+
+<!-- 3. taNET GmbH -->
+<div class="company-card" style="border-left-color:#ffc107;">
+  <div class="card-header">
+    <h3>3. taNET GmbH &mdash; 6.0/10</h3>
+    <span class="priority-badge priority-mittel">Mittelfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Goldau SZ</span>
+    <span><span class="label">Employees</span>~10&ndash;20 (boutique)</span>
+    <span><span class="label">Website</span><a href="https://www.tanet.ch" target="_blank">www.tanet.ch</a></span>
+    <span><span class="label">Type</span>SI / Consulting Partner</span>
+  </div>
+  <p>Independent IT engineering firm ("Ingenieurbuero") specializing in IT security, networks, and modern infrastructure. Services: Cyber Security Solutions, Network Architecture &amp; Infrastructure, IT Project Management, IT Audit &amp; Optimization, Cloud Readiness, Managed Hosting (myOffice), Modern Workplace, IT Training. Develops own software (ADprofiler, myOffice). Strong security/engineering DNA but heavy vendor portfolio.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-high">HIGH &mdash; 3 conflicts: Fortinet, Palo Alto, Cisco</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">Email Security</span>
+    <span class="tag tag-primary">DNS</span>
+    <span class="tag tag-primary">WAF</span>
+    <span class="tag tag-secondary">CDN</span>
+    <span class="tag tag-secondary">DDoS</span>
+    <span class="tag tag-secondary">Access (long-term)</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Email Security + DNS as entry point &mdash; avoids direct SASE/firewall conflict. Est. CHF 30&ndash;50K Y1.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Team visible on website (no named leadership found publicly)</p>
+</div>
+
+<!-- 4. Vision Inside AG -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>4. Vision Inside AG &mdash; 6.5/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Wetzikon ZH, + Huenenberg, Zuerich, Solothurn</span>
+    <span><span class="label">Employees</span>80+</span>
+    <span><span class="label">Website</span><a href="https://www.vision-inside.ch" target="_blank">www.vision-inside.ch</a></span>
+    <span><span class="label">Type</span>VAR / MSP Partner</span>
+  </div>
+  <p>SMB-focused IT services across 5 pillars: Work Smart (M365/Teams), Smart Building (automation/IoT), Cloud (Azure), Infrastructure (networking), Security (cyber, network, physical, video). 650+ customers. ISO 27001:2022 certified. Growing cyber security practice led by Partner Sandro Meier covering Zero Trust, SASE advisory, XDR, awareness campaigns, and CIS assessments.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-medium">MEDIUM &mdash; 1 conflict: Fortinet</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">Access (ZTNA)</span>
+    <span class="tag tag-primary">Gateway (SWG)</span>
+    <span class="tag tag-primary">Email Security</span>
+    <span class="tag tag-secondary">WAF</span>
+    <span class="tag tag-secondary">DDoS</span>
+    <span class="tag tag-secondary">CASB</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Access + Gateway + Email Security as FortiSASE displacement. Est. CHF 100&ndash;250K Y1 pipeline.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Sandro Meier (Partner/Head of Cyber Security), Cedric Riwar (Co-Founder/CEO)</p>
+</div>
+
+<!-- 5. t&n Telekom & Netzwerk AG -->
+<div class="company-card" style="border-left-color:#ffc107;">
+  <div class="card-header">
+    <h3>5. t&amp;n Telekom &amp; Netzwerk AG &mdash; 5.5/10</h3>
+    <span class="priority-badge priority-mittel">Mittelfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Switzerland (12 locations CH + Austria)</span>
+    <span><span class="label">Employees</span>200+</span>
+    <span><span class="label">Website</span><a href="https://www.tn-ict.com" target="_blank">www.tn-ict.com</a></span>
+    <span><span class="label">Type</span>SI / MSP Partner (Part of WTG group)</span>
+  </div>
+  <p>Full-service ICT provider covering Informatik + Telekommunikation with 12 locations in CH + Austria. Services: ICT Services, IT Security, Cloud Computing, Datacenter (own Swiss DC), Collaboration &amp; Telecommunication, Contact Center, IoT, Networking, Mobility/WLAN, Modern Workplace, Cabling &amp; Fiber Solutions, IT Consulting, IT Outsourcing. Reference customers: AMAG, Spital Limmattal, STRABAG, Corner Banca.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-medium">MEDIUM &mdash; 2 conflicts: Fortinet, Cisco</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">DNS</span>
+    <span class="tag tag-primary">CDN</span>
+    <span class="tag tag-primary">WAF</span>
+    <span class="tag tag-secondary">Email Security</span>
+    <span class="tag tag-secondary">DDoS</span>
+    <span class="tag tag-secondary">Magic WAN</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> DNS + CDN + WAF for datacenter-hosted customer workloads. Est. CHF 50&ndash;100K Y1.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Via Adi (known internal contact &mdash; Emma Page)</p>
+</div>
+
+<!-- 6. Teletrend AG -->
+<div class="company-card" style="border-left-color:#ffc107;">
+  <div class="card-header">
+    <h3>6. Teletrend AG (TLT Solutions) &mdash; 5.0/10</h3>
+    <span class="priority-badge priority-mittel">Mittelfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Cham ZG, + Gland VD</span>
+    <span><span class="label">Employees</span>~30&ndash;50</span>
+    <span><span class="label">Website</span><a href="https://www.tltsolutions.ch" target="_blank">www.tltsolutions.ch</a></span>
+    <span><span class="label">Type</span>VAR / Infrastructure Partner</span>
+  </div>
+  <p>Swiss ICT company specializing in networking, IT security, and data communications. 5 pillars: Network (WLAN, managed services, architecture), Security (internal + external), Infrastructure (workplace, servers, remarketing), IPTV (streaming, digital signage), Broadband (FTTH, DOCSIS, HFC). Serves telcos, cable operators, and enterprises. 30+ years track record.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-medium">MEDIUM &mdash; 2 conflicts: Cisco (Meraki), Huawei</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">CDN</span>
+    <span class="tag tag-primary">DNS</span>
+    <span class="tag tag-primary">WAF</span>
+    <span class="tag tag-secondary">DDoS</span>
+    <span class="tag tag-secondary">Magic Transit</span>
+    <span class="tag tag-secondary">Bot Management</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> CDN + DNS for IPTV/broadband customers. Est. CHF 30&ndash;50K Y1.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Via info@tltsolutions.ch</p>
+</div>
+
+<!-- 7. dplan AG -->
+<div class="company-card" style="border-left-color:#6c757d;">
+  <div class="card-header">
+    <h3>7. dplan AG &mdash; 4.0/10</h3>
+    <span class="priority-badge priority-lang">Langfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Muttenz BL, + Regensdorf ZH</span>
+    <span><span class="label">Employees</span>~50&ndash;100 (manages 70,000 IT workplaces)</span>
+    <span><span class="label">Website</span><a href="https://www.dplan.ch" target="_blank">www.dplan.ch</a></span>
+    <span><span class="label">Type</span>Workplace / Remarketing Partner</span>
+  </div>
+  <p>IT workplace services provider focused on hardware lifecycle. Services: IT hardware trade (Handel), IT Consulting &amp; Concept, IT Implementation (IMACD, rollouts), IT Operations (service desk, managed services), IT Remarketing (up to 50K devices/year). Serves KMU and enterprise (70K workplaces). Strong Lenovo partnership. No dedicated security practice, no networking/cloud focus &mdash; pure workplace/hardware lifecycle company.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">NONE &mdash; 0 conflicts (but irrelevant &mdash; not in security/networking space)</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-secondary">DNS (foundational)</span>
+    <span class="tag tag-secondary">CDN (if managing web presence)</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Not recommended as channel partner. Could be a direct customer for their own IT protection.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> General via info@dplan.ch</p>
+</div>
+
+<!-- 8. NEXUS Schweiz AG -->
+<div class="company-card" style="border-left-color:var(--cf-blue);">
+  <div class="card-header">
+    <h3>8. NEXUS Schweiz AG &mdash; N/A (Direct Customer)</h3>
+    <span class="priority-badge priority-sonder">Sonderfall</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Schenkon LU</span>
+    <span><span class="label">Employees</span>250+</span>
+    <span><span class="label">Website</span><a href="https://www.nexus-schweiz.ch" target="_blank">www.nexus-schweiz.ch</a></span>
+    <span><span class="label">Type</span>Direct Customer (Healthcare ISV)</span>
+  </div>
+  <p>Healthcare software company &mdash; subsidiary of NEXUS AG (European e-health leader, publicly traded). Provides KIS (clinical information systems), HIS, patient administration, and specialist applications for hospitals, REHA clinics, psychiatry, care homes (500+ installations), Spitex, and social/NPO. 5,000+ installed applications in Swiss healthcare. Also has "Synergetics" IT division offering datacenter and Microsoft solutions. 1,500 customers. Not a channel partner &mdash; should be approached as a direct customer.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">NONE &mdash; 0 conflicts (software company, not IT services provider)</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations (as Direct Customer)</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF + DDoS (healthcare SaaS)</span>
+    <span class="tag tag-primary">DNS</span>
+    <span class="tag tag-primary">CDN</span>
+    <span class="tag tag-secondary">API Shield (FHIR/eHealth APIs)</span>
+    <span class="tag tag-secondary">Bot Management</span>
+    <span class="tag tag-secondary">Magic Transit</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Route to Cloudflare direct sales team for healthcare SaaS protection (WAF, DDoS, API Shield) &mdash; high-value opportunity (250+ FTE, 1,500 customers, public parent).</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> IT/infrastructure leadership (Synergetics division) &mdash; route via Cloudflare direct sales, not partner channel.</p>
+</div>
+
+<!-- STRATEGIC PRIORITIZATION -->
+<div class="card">
+<h2>Strategic Prioritization</h2>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-sofort">Sofort</span></h3>
+  <ul>
+    <li><strong>UPGREAT AG</strong> &mdash; Zero competitor conflicts, 9/10 managed services maturity, outsourcing multiplier across entire customer base. Public sector adds high-value deals. "Baseline Security Enhancement Package" is a natural fit. Est. CHF 150&ndash;500K Y1.</li>
+  </ul>
+</div>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-kurz">Kurzfristig</span> <span style="font-size:.85rem;font-weight:400;color:#666;">(1&ndash;3 Monate)</span></h3>
+  <ul>
+    <li><strong>Head IT AG</strong> &mdash; CyberSeal-certified security DNA, XDR/MDR offering, only 1 conflict (Cisco). Small but high-quality. Application Security entry (WAF + DDoS + CDN + DNS). Est. CHF 50&ndash;100K Y1.</li>
+    <li><strong>Vision Inside AG</strong> &mdash; ISO 27001, growing security practice, only 1 conflict (Fortinet). FortiSASE displacement play. 650+ SMB customers. Est. CHF 100&ndash;250K Y1.</li>
+  </ul>
+</div>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-mittel">Mittelfristig</span> <span style="font-size:.85rem;font-weight:400;color:#666;">(3&ndash;6 Monate)</span></h3>
+  <ul>
+    <li><strong>taNET GmbH</strong> &mdash; Strong engineering/consulting DNA but 3 direct competitors (Fortinet, Palo Alto, Cisco) limit opportunity. Email Security entry only. Est. CHF 30&ndash;50K Y1.</li>
+    <li><strong>t&amp;n Telekom &amp; Netzwerk AG</strong> &mdash; Large scale (200+ FTE, 12 locations, own DC) but Fortinet + Cisco lock-in. CDN/DNS/WAF for datacenter customers. Est. CHF 50&ndash;100K Y1.</li>
+    <li><strong>Teletrend AG (TLT Solutions)</strong> &mdash; Broadband/IPTV niche. Limited security depth. Cisco + Huawei lock-in. CDN/DNS for telco customers. Est. CHF 30&ndash;50K Y1.</li>
+  </ul>
+</div>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-lang">Langfristig</span></h3>
+  <ul>
+    <li><strong>dplan AG</strong> &mdash; No security practice, workplace/hardware lifecycle only. Not recommended as channel partner. Possible direct customer for own IT protection.</li>
+  </ul>
+</div>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-sonder">Sonderfall: Direct Customer</span></h3>
+  <ul>
+    <li><strong>NEXUS Schweiz AG</strong> &mdash; Healthcare ISV, not a channel partner. Route to Cloudflare direct sales for healthcare SaaS protection (WAF, DDoS, API Shield). High-value opportunity (250+ employees, 1,500 customers, publicly traded parent company NEXUS AG).</li>
+  </ul>
+</div>
+
+<div class="highlight-box" style="margin-top:1.5rem;">
+  <strong>Total Estimated Y1 Pipeline (Channel Partners):</strong> CHF 410K&ndash;1.05M across 7 partner opportunities, plus NEXUS as a separate direct deal.
+</div>
+
+</div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p><strong>Disclaimer:</strong> Assessments are based on publicly available information and AI analysis. Vendor relationships, company details, and deal sizing should be verified before outreach. All companies are Switzerland-based &mdash; confirm DACH coverage alignment.</p>
+  <p style="margin-top:.5rem;">Cloudflare Partner Intelligence | Generated 22. April 2026</p>
+</div>
+
+</body>
+</html>
